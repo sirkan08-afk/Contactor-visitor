@@ -132,7 +132,7 @@ function printQRCodes(sourcePoints,title){
  w.document.close();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showTab(t){if(t==='adminQr'&&!isAdmin001()){alert('เฉพาะ ADMIN001 เท่านั้น');return}['scan','report','adminQr'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==t));['scan','report','adminQr'].forEach(x=>{const b=document.getElementById('tabBtn'+x.charAt(0).toUpperCase()+x.slice(1));if(b)b.classList.toggle('btn2',x!==t)});if(t==='report')loadReport();if(t==='adminQr')refreshPatrolPoints()}
+function showTab(t){if(t==='adminQr'&&!isAdmin001()){alert('เฉพาะ ADMIN001 เท่านั้น');return}['scan','report','adminQr'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==t));['scan','report','adminQr'].forEach(x=>{const b=document.getElementById('tabBtn'+x.charAt(0).toUpperCase()+x.slice(1));if(b)b.classList.toggle('btn2',x!==t)});if(t==='report'){const d=document.getElementById('reportdate')?.value;const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});const active=activePatrolRound();if(d===today&&active)reportRound=active;loadReport();}if(t==='adminQr')refreshPatrolPoints()}
 
 let scanner=null,pendingPatrolPhoto=null;
 async function startScan(){try{if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},async text=>{await scanner.stop();await handleQR(text)},()=>{});scanmsg.textContent='กำลังสแกน...'}catch(e){scanmsg.textContent='เปิดกล้องไม่ได้: '+e}}
@@ -199,7 +199,7 @@ function subscribePatrolRealtime(){
     else if(state==='CLOSED')statusEl.textContent='การเชื่อมต่อเรียลไทม์ปิดอยู่';
   });
 }
-async function loadReport(){
+async async function loadReport(){
  if(!sb||!profile)return;
  const d=reportdate.value||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
  const start=d+'T00:00:00+07:00',end=d+'T23:59:59+07:00';
@@ -224,12 +224,12 @@ function startRoundAutoSelect(){
   const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
   if(selectedDate!==today)return;
   const active=activePatrolRound();
-  if(active&&active!==lastAutoRound){
+  if(active&&active!==reportRound){
    lastAutoRound=active;
    reportRound=active;
    if(sb&&profile)loadReport();
   }
- },15000);
+ },10000);
 }
 async function markPointInaccessible(pointId){
  const p=points.find(x=>x.id===pointId);if(!p)return;
@@ -247,7 +247,7 @@ async function markPointInaccessible(pointId){
  alert('บันทึกเหตุผลที่ไม่ได้ตรวจเรียบร้อย');
  await loadReport();
 }
-async function selectReportRound(t){
+async async function selectReportRound(t){
  reportRound=t;
  await loadReport();
 }
