@@ -199,7 +199,7 @@ function subscribePatrolRealtime(){
     else if(state==='CLOSED')statusEl.textContent='การเชื่อมต่อเรียลไทม์ปิดอยู่';
   });
 }
-async async function loadReport(){
+async function loadReport(){
  if(!sb||!profile)return;
  const d=reportdate.value||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
  const start=d+'T00:00:00+07:00',end=d+'T23:59:59+07:00';
@@ -247,7 +247,7 @@ async function markPointInaccessible(pointId){
  alert('บันทึกเหตุผลที่ไม่ได้ตรวจเรียบร้อย');
  await loadReport();
 }
-async async function selectReportRound(t){
+async function selectReportRound(t){
  reportRound=t;
  await loadReport();
 }
