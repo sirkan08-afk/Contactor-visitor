@@ -247,10 +247,9 @@ async function markPointInaccessible(pointId){
  alert('บันทึกเหตุผลที่ไม่ได้ตรวจเรียบร้อย');
  await loadReport();
 }
-function selectReportRound(t){
+async function selectReportRound(t){
  reportRound=t;
- const availableRounds=['10:00','14:00','18:00','22:00'];
- renderRoundReport(availableRounds);
+ await loadReport();
 }
 async function editPatrolLog(logId){
  const x=logs.find(v=>String(v.id)===String(logId));if(!x){alert('ไม่พบรายการนี้ กรุณาโหลดรายงานใหม่');return}
